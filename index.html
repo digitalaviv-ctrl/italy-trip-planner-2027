@@ -332,6 +332,7 @@
               <select id="select-base1" class="w-full px-3 py-2 rounded-xl border border-blue-300 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <!-- Populated by JS -->
               </select>
+              <div id="base1-fco-info" class="text-[11px] font-bold text-blue-800 flex flex-wrap items-center justify-between gap-1 pt-0.5"></div>
             </div>
 
             <div class="p-3 rounded-xl bg-purple-50/70 border border-purple-200 space-y-1.5">
@@ -342,6 +343,7 @@
               <select id="select-base2" class="w-full px-3 py-2 rounded-xl border border-purple-300 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500">
                 <!-- Populated by JS -->
               </select>
+              <div id="base2-fco-info" class="text-[11px] font-bold text-purple-800 flex flex-wrap items-center justify-between gap-1 pt-0.5"></div>
             </div>
           </div>
 
@@ -1285,8 +1287,15 @@
     function populateBaseSelects() {
       const s1 = document.getElementById('select-base1');
       const s2 = document.getElementById('select-base2');
-      const optionsHtml = Object.values(TRIP_DATA.bases)
-        .map((b) => `<option value="${b.id}">${b.name}</option>`)
+      // Sort bases from closest to farthest from Rome FCO airport for easier trip placement
+      const sortedBases = Object.values(TRIP_DATA.bases).sort(
+        (a, b) => getBaseDistance('fco', a.id).min - getBaseDistance('fco', b.id).min
+      );
+      const optionsHtml = sortedBases
+        .map((b) => {
+          const d = getBaseDistance('fco', b.id);
+          return `<option value="${b.id}">${b.name} — ✈️ ${formatDuration(d.min)} (${d.km} ק"מ מ-FCO)</option>`;
+        })
         .join('');
       s1.innerHTML = optionsHtml;
       s2.innerHTML = optionsHtml;
@@ -1301,68 +1310,94 @@
       document.getElementById('toggle-ap2').checked = state.ap2;
       document.getElementById('select-base1').value = state.b1;
       document.getElementById('select-base2').value = state.b2;
-
+      document.getElementById('slider-n1').value = String(state.n1);
       updateCustomDateTimeDisplays();
     }
 
     function updateCustomDateTimeDisplays() {
-      const sObj = parseDate(state.startDate);
-      const eObj = parseDate(state.endDate);
-
-      document.getElementById('display-start-date').textContent = formatDateIL(sObj);
-      document.getElementById('display-start-day').textContent = HEBREW_DAYS_SHORT[sObj.getDay()] || '';
+      const startObj = parseDate(state.startDate);
+      const endObj = parseDate(state.endDate);
+      document.getElementById('display-start-date').textContent = formatDateIL(startObj);
+      document.getElementById('display-start-day').textContent = HEBREW_DAYS_SHORT[startObj.getDay()];
       document.getElementById('display-start-time').textContent = formatTime24(state.startTime);
 
-      document.getElementById('display-end-date').textContent = formatDateIL(eObj);
-      document.getElementById('display-end-day').textContent = HEBREW_DAYS_SHORT[eObj.getDay()] || '';
+      document.getElementById('display-end-date').textContent = formatDateIL(endObj);
+      document.getElementById('display-end-day').textContent = HEBREW_DAYS_SHORT[endObj.getDay()];
       document.getElementById('display-end-time').textContent = formatTime24(state.endTime);
     }
 
+    /**
+     * Render Tab 1: Plan, Dates, Alerts, Timeline & Driving Legs
+     */
     function renderPlanTab(sc) {
-      // Total nights pill
       document.getElementById('total-nights-pill').textContent = `${sc.totalNights} לילות • ${sc.totalDays} ימים`;
 
       // Base badges & slider
       document.getElementById('base1-nights-badge').textContent = `${sc.n1} לילות`;
       document.getElementById('base2-nights-badge').textContent = `${sc.n2} לילות`;
-      document.getElementById('slider-label-b1').textContent = `כוכב א': ${sc.n1} לילות`;
-      document.getElementById('slider-label-rem').textContent = `לחלוקה: ${sc.remainingNights} לילות`;
-      document.getElementById('slider-label-b2').textContent = `כוכב ב': ${sc.n2} לילות`;
+
+      // Update FCO airport distance & driving time badges under each base selector
+      const getFcoFitBadge = (min) => {
+        if (min <= 60) return '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">קרוב מאוד לשדה 🟢</span>';
+        if (min <= 140) return '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">מרחק בינוני 🟡</span>';
+        return '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">נסיעה ארוכה 🔴</span>';
+      };
+
+      document.getElementById('base1-fco-info').innerHTML = `
+        <span>✈️ מרומא (FCO): ${formatDuration(sc.leg1.min)} • ${sc.leg1.km} ק"מ</span>
+        ${getFcoFitBadge(sc.leg1.min)}
+      `;
+      document.getElementById('base2-fco-info').innerHTML = `
+        <span>✈️ לרומא (FCO): ${formatDuration(sc.leg3.min)} • ${sc.leg3.km} ק"מ</span>
+        ${getFcoFitBadge(sc.leg3.min)}
+      `;
 
       const slider = document.getElementById('slider-n1');
-      slider.min = 1;
-      slider.max = Math.max(1, sc.remainingNights - 1);
-      slider.value = sc.n1;
+      slider.min = '1';
+      slider.max = String(Math.max(1, sc.remainingNights - 1));
+      slider.value = String(sc.n1);
+      document.getElementById('slider-label-b1').textContent = `כוכב א': ${sc.n1} לילות`;
+      document.getElementById('slider-label-rem').textContent = `סה"כ לחלוקה: ${sc.remainingNights} לילות`;
+      document.getElementById('slider-label-b2').textContent = `כוכב ב': ${sc.n2} לילות`;
 
-      // Smart Recommendations & Warnings
+      // Smart Alerts
       const alerts = [];
-      const startMins = timeToMinutes(state.startTime);
-      const endMins = timeToMinutes(state.endTime);
+      const landingMin = timeToMinutes(state.startTime);
+      const takeoffMin = timeToMinutes(state.endTime);
 
-      if (startMins >= 16 * 60 + 30 && sc.leg1.min >= 150 && !state.ap1) {
+      if (state.b1 === state.b2) {
         alerts.push(`
-          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs">
-            <div class="font-bold">🛬 המלצה חכמה: הנחיתה מאוחרת (${state.startTime}) והנסיעה ל${TRIP_DATA.bases[state.b1].shortName} ארוכה (${formatDuration(sc.leg1.min)}). כדאי לשקול לילה ראשון ליד שדה התעופה!</div>
-            <button type="button" onclick="enableAirportNight(1)" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0">הפעל לילה ראשון ליד השדה</button>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-2">
+            <span>⚠️</span>
+            <span>בחרתם את אותו אזור כוכב פעמיים – מומלץ לבחור 2 אזורים שונים כדי לקבל גיוון בטיול.</span>
           </div>
         `);
       }
 
-      if (endMins <= 11 * 60 + 30 && sc.leg3.min >= 120 && !state.ap2) {
+      if (!state.ap1 && ((landingMin >= 17 * 60 && sc.leg1.min >= 90) || (landingMin >= 14 * 60 && sc.leg1.min >= 200))) {
         alerts.push(`
-          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs">
-            <div class="font-bold">🛫 המלצה חכמה: ההמראה מוקדמת (${state.endTime}) והנסיעה מ${TRIP_DATA.bases[state.b2].shortName} לשדה ארוכה (${formatDuration(sc.leg3.min)}). מומלץ לילה אחרון ליד שדה התעופה!</div>
-            <button type="button" onclick="enableAirportNight(2)" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0">הפעל לילה אחרון ליד השדה</button>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+            <span>🛬 נחיתה ב-${formatTime24(state.startTime)} + נסיעה של ${formatDuration(sc.leg1.min)} לכוכב א' – מומלץ להוסיף לילה ראשון ליד השדה (FCO).</span>
+            <button type="button" onclick="enableAirportNight(1)" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold shrink-0">הפעל לילה ליד השדה</button>
           </div>
         `);
       }
 
-      // Check weekend warnings for selected bases
+      if (!state.ap2 && ((takeoffMin <= 13 * 60 && sc.leg3.min >= 90) || (takeoffMin <= 17 * 60 && sc.leg3.min >= 200))) {
+        alerts.push(`
+          <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+            <span>🛫 המראה ב-${formatTime24(state.endTime)} + נסיעה של ${formatDuration(sc.leg3.min)} מכוכב ב' – מומלץ להוסיף לילה אחרון ליד השדה (FCO).</span>
+            <button type="button" onclick="enableAirportNight(2)" class="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-extrabold shrink-0">הפעל לילה אחרון ליד השדה</button>
+          </div>
+        `);
+      }
+
       sc.segments.forEach((seg) => {
-        if ((seg.type === 'b1' || seg.type === 'b2') && TRIP_DATA.bases[seg.baseId].hasWeekendOnly && !seg.weekend.hasAny) {
+        if ((seg.type === 'b1' || seg.type === 'b2') && TRIP_DATA.bases[seg.baseId]?.hasWeekendOnly && !seg.weekend.hasAny) {
           alerts.push(`
-            <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold">
-              ⚠️ שימו לב (${seg.title}): בתאריכים <span dir="ltr">${formatDateIL(seg.start)}</span>–<span dir="ltr">${formatDateIL(seg.end)}</span> לא נופלים שבת או ראשון. באוקטובר חלק מפארקי השעשועים והחבלים באזור זה פתוחים בסופ"ש בלבד!
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold flex items-center gap-2">
+              <span>📅</span>
+              <span>שימו לב: ${seg.title} לא כולל שבת או ראשון – חלק מפארקי השעשועים והחבלים באזור זה פתוחים באוקטובר בסופי שבוע בלבד.</span>
             </div>
           `);
         }
@@ -1505,6 +1540,7 @@
         attrs.sort((a, b) => a.distances[base.id].min - b.distances[base.id].min);
 
         const headerBg = color === 'blue' ? 'bg-blue-600' : 'bg-purple-600';
+        const fcoDist = getBaseDistance('fco', base.id);
 
         const attrsHtml = attrs.length === 0
           ? `<div class="p-4 rounded-xl bg-slate-50 text-center text-xs text-slate-500">אין אטרקציות התואמות לסינון הנוכחי באזור זה.</div>`
@@ -1553,11 +1589,13 @@
 
         return `
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
-            <div class="${headerBg} text-white px-4 py-3.5 flex items-center justify-between">
+            <div class="${headerBg} text-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div class="text-[11px] font-bold opacity-90">${label}</div>
+                <div class="text-[11px] font-bold opacity-90">${label} • ✈️ ${formatDuration(fcoDist.min)} (${fcoDist.km} ק"מ משדה רומא FCO)</div>
                 <h3 class="text-base font-extrabold">${base.name}</h3>
               </div>
+              <span class="bg-white/20 px-2.5 py-1 rounded-xl text-xs font-bold shrink-0">${attrs.length} אטרקציות</span>
+            </div>
               <span class="bg-white/20 px-2.5 py-1 rounded-xl text-xs font-bold">${attrs.length} אטרקציות</span>
             </div>
 
