@@ -116,6 +116,11 @@
     input[type="range"] {
       accent-color: #2563eb;
     }
+
+    /* Clean details summary arrow */
+    details summary::-webkit-details-marker {
+      display: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -141,8 +146,8 @@
       <!-- Desktop Navigation Tabs -->
       <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
         <button data-tab="plan" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🗓️ תכנון ותאריכים</button>
+        <button data-tab="bases" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🌍 אזורים ובחירה</button>
         <button data-tab="map" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🗺️ מפה</button>
-        <button data-tab="bases" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">⭐ אטרקציות ויתרונות</button>
         <button data-tab="compare" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">📏 השוואת מרחקים</button>
       </nav>
 
@@ -307,19 +312,29 @@
 
         <!-- Two Star-Trip Bases + Nights Allocation Card -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <span>🏠</span>
               <span>בחירת 2 אזורי כוכב וחלוקת לילות</span>
             </h2>
-            <button
-              id="btn-swap-bases"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95"
-            >
-              <span>⇄</span>
-              <span>החלף סדר</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="btn-open-catalog"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition active:scale-95"
+              >
+                <span>🔍</span>
+                <span>השווה ובחר מכל 7 האזורים</span>
+              </button>
+              <button
+                id="btn-swap-bases"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95"
+              >
+                <span>⇄</span>
+                <span>החלף סדר</span>
+              </button>
+            </div>
           </div>
 
           <!-- Base 1 & Base 2 Selectors -->
@@ -420,29 +435,84 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: BASES PROFILES & ATTRACTIONS ==================== -->
+    <!-- ==================== TAB 3: REGIONS CATALOG, PROFILES & ATTRACTIONS ==================== -->
     <section id="tab-bases" class="tab-panel hidden space-y-4">
-      <!-- Filter bar for attractions -->
+
+      <!-- Current Selection Banner (Sticky Summary while browsing regions) -->
       <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <button data-base-view="both" class="base-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">שני הכוכבים</button>
-          <button data-base-view="b1" class="base-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">כוכב א' בלבד</button>
-          <button data-base-view="b2" class="base-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">כוכב ב' בלבד</button>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span class="text-slate-500">הבחירה הנוכחית:</span>
+          <span id="catalog-current-b1" class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-200">🔵 כוכב א': אומבריה</span>
+          <span id="catalog-current-b2" class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-200">🟣 כוכב ב': ברצ'אנו</span>
+        </div>
+        <button
+          type="button"
+          onclick="switchTab('plan')"
+          class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-95"
+        >
+          ✓ חזרה ללוח הזמנים והנסיעות
+        </button>
+      </div>
+
+      <!-- View Switcher + Region Decision Filters + Sort -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <!-- Mode Buttons -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-base-view="all" class="base-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">🌍 כל 7 האזורים (השוואה ובחירה)</button>
+            <button data-base-view="both" class="base-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 transition">🏠 שני הכוכבים שלי</button>
+            <button data-base-view="b1" class="base-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 transition">🔵 כוכב א'</button>
+            <button data-base-view="b2" class="base-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 transition">🟣 כוכב ב'</button>
+          </div>
+
+          <!-- Sort Selector (Active in 'all' mode) -->
+          <div id="catalog-sort-wrap" class="flex items-center gap-2 text-xs">
+            <label for="select-region-sort" class="font-bold text-slate-500">מיון לפי:</label>
+            <select id="select-region-sort" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="fco">✈️ הכי קרוב לשדה התעופה (FCO)</option>
+              <option value="warmest">☀️ הכי חמים באוקטובר</option>
+              <option value="indoor">☔ הכי הרבה פתרונות לגשם</option>
+              <option value="attractions">⭐ הכי הרבה אטרקציות באזור</option>
+            </select>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold cursor-pointer">
+        <!-- Region-Level Quick Decision Filters (Shown in 'all' mode) -->
+        <div id="region-filters-bar" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+          <span class="font-extrabold text-slate-500 text-[11px]">סינון אזורים:</span>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold cursor-pointer">
+            <input id="rf-near-fco" type="checkbox" class="accent-emerald-600" />
+            <span>✈️ עד שעה מ-FCO</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold cursor-pointer">
+            <input id="rf-warm" type="checkbox" class="accent-amber-600" />
+            <span>☀️ חמים (20°+)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold cursor-pointer">
+            <input id="rf-rain-safe" type="checkbox" class="accent-blue-600" />
+            <span>☔ עמיד לגשם (2+ מקורות)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 font-bold cursor-pointer">
+            <input id="rf-no-weekend-dep" type="checkbox" class="accent-purple-600" />
+            <span>📅 לא תלוי בסופ"ש בלבד</span>
+          </label>
+        </div>
+
+        <!-- Attraction-Level Filters -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+          <span class="font-extrabold text-slate-500 text-[11px]">סינון אטרקציות בתוך הכרטיסים:</span>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-bold cursor-pointer">
             <input id="filter-indoor" type="checkbox" class="accent-blue-600" />
             <span>☔ רק פתרונות לגשם</span>
           </label>
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold cursor-pointer">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-bold cursor-pointer">
             <input id="filter-weekend" type="checkbox" class="accent-amber-600" />
             <span>📅 רק פארקי סופ"ש</span>
           </label>
         </div>
       </div>
 
-      <!-- Base 1 & Base 2 Profile Cards -->
+      <!-- Base Profile Cards Grid -->
       <div id="bases-profiles-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Populated by JS -->
       </div>
@@ -489,13 +559,13 @@
       <span class="text-base leading-none mb-0.5">🗓️</span>
       <span>תכנון</span>
     </button>
+    <button data-tab="bases" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+      <span class="text-base leading-none mb-0.5">🌍</span>
+      <span>אזורים</span>
+    </button>
     <button data-tab="map" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
       <span class="text-base leading-none mb-0.5">🗺️</span>
       <span>מפה</span>
-    </button>
-    <button data-tab="bases" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
-      <span class="text-base leading-none mb-0.5">⭐</span>
-      <span>אטרקציות</span>
     </button>
     <button data-tab="compare" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
       <span class="text-base leading-none mb-0.5">📏</span>
@@ -539,8 +609,8 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-4 py-2.5 rounded-full text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
-    הקישור הועתק ללוח!
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-4 py-2.5 rounded-full text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+    עודכן!
   </div>
 
   <!-- Leaflet JS -->
@@ -579,11 +649,15 @@
           id: 'umbria',
           name: "אומבריה – ספולטו / פרוג'ה (Umbria – Spoleto / Perugia)",
           shortName: 'אומבריה (Umbria)',
+          tagline: 'הלב הירוק והאקטיבי של מרכז איטליה – יערות, מפלים, מערות ופארק חבלים ענק.',
           lat: 42.7333,
           lng: 12.7378,
+          tempScore: 19,
+          tempLabel: '17°–21°',
           weather: '17°–21° ביום, קריר בערב. סיכוי בינוני לגשם (יש מערות ומפעל שוקולד מקורים).',
           accommodation: 'היצע מצוין ומשתלם של אגריטוריזמו עם 2 דירות צמודות, גריל וחניה רחבה ל-2 רכבים.',
-          safetyDriving: 'אזור כפרי שקט ובטוח מאוד לישראלים. נהיגה נוחה בכבישים מהירים ודרכי נוף.',
+          israelSafety: 'גבוה מאוד 🟢 – אזור כפרי שקט, רגוע ומסביר פנים מאוד למשפחות ישראליות, ללא חיכוכים עירוניים.',
+          drivingNote: 'נהיגה נוחה ב-2 רכבים גדולים בכבישים מהירים ודרכי נוף פתוחות.',
           hasWeekendOnly: true,
           pros: [
             'הכי קרוב לאופי הירוק-אקטיבי (פארק חבלים ענק, מפלים, מערות).',
@@ -599,14 +673,18 @@
           id: 'bracciano',
           name: "אגם ברצ'אנו – צפון-מערב רומא (Lake Bracciano)",
           shortName: "אגם ברצ'אנו (Bracciano)",
+          tagline: 'עיירות אגם רגועות קרובות לשדה, עם רכבת ישירה לרומא וגישה לפארקים.',
           lat: 42.1030,
           lng: 12.1766,
+          tempScore: 21,
+          tempLabel: '19°–23°',
           weather: '19°–23° ביום, נעים סביב האגם. סיכוי בינוני לגשם.',
           accommodation: 'וילות ודירות נופש סביב האגם עם חניה פרטית, קרוב לסופר Conad.',
-          safetyDriving: 'עיירות אגם רגועות ובטוחות. יתרון ענק: רכבת ישירה למרכז רומא בלי להכניס 2 SUV ל-ZTL.',
+          israelSafety: 'גבוה מאוד 🟢 – עיירות אגם שקטות ובטוחות. בביקור ברומא עצמה נדרשת ערנות רגילה לכייסים במרכז העיר.',
+          drivingNote: 'יתרון ענק: רק ~50 דק\' מהשדה, ונכנסים לרומא ברכבת בלי להכניס 2 SUV ל-ZTL.',
           hasWeekendOnly: true,
           pros: [
-            'רק ~50 דק\' משדה התעופה FCO – אידיאלי כבסיס סיום.',
+            'רק ~50 דק\' משדה התעופה FCO – אידיאלי כבסיס פתיחה או סיום.',
             'גישה נוחה לפארק המפלצות, רומא ברכבת ופארקי השעשועים.',
             'אווירת אגם רגועה ומחוץ להמולת העיר.'
           ],
@@ -619,16 +697,20 @@
           id: 'frascati',
           name: 'פראסקאטי – דרום רומא (Frascati / Castelli Romani)',
           shortName: 'פראסקאטי (Frascati)',
+          tagline: 'הבסיס הקרוב ביותר לשדה התעופה ולפארקי השעשועים של רומא, על גבעות Castelli Romani.',
           lat: 41.8080,
           lng: 12.6803,
+          tempScore: 21,
+          tempLabel: '19°–23°',
           weather: '19°–23° ביום, נעים מאוד באוקטובר.',
           accommodation: 'וילות גבעה ובתי חווה באזור Castelli Romani עם חניה נוחה.',
-          safetyDriving: 'בטוח ונעים, רק ~40 דק\' מהשדה. רכבת נוחה למרכז רומא.',
+          israelSafety: 'גבוה מאוד 🟢 – אזור מגורים ונופש שקט מדרום לרומא, בטוח ונעים למשפחות ישראליות.',
+          drivingNote: 'רק ~40 דק\' משדה התעופה FCO, עם רכבת נוחה למרכז רומא.',
           hasWeekendOnly: true,
           pros: [
             'הבסיס הקרוב ביותר ל-MagicLand (30 דק\') ול-Cinecittà World (35 דק\').',
             'מקצר בכמעט שעה את הנסיעה כשמשלבים עם פוליה.',
-            'קרוב מאוד לשדה התעופה ביום ההמראה.'
+            'קרוב מאוד לשדה התעופה ביום ההמראה או הנחיתה.'
           ],
           cons: [
             'פארקי השעשועים באזור פעילים בסופ"ש בלבד באוקטובר.',
@@ -639,11 +721,15 @@
           id: 'tuscany',
           name: "טוסקנה הכפרית – קולה די ואל ד'אלזה (Tuscany – Colle di Val d'Elsa)",
           shortName: 'טוסקנה (Tuscany)',
+          tagline: 'נופים קלאסיים, מתחמי אגריטוריזמו מהטובים באיטליה, פארק שעשועים ומוזיאון דה וינצ\'י.',
           lat: 43.4225,
           lng: 11.1260,
+          tempScore: 20,
+          tempLabel: '18°–22°',
           weather: '18°–22° ביום, שיא עונת הסתיו הטוסקנית.',
           accommodation: 'ההיצע הגדול ביותר באיטליה של אגריטוריזמו ל-2 משפחות עם מדשאות וגריל (מחירים גבוהים יותר).',
-          safetyDriving: 'בטוח מאוד. כבישים כפריים יפים, להימנע מכניסה למרכזי העיירות העתיקות (ZTL).',
+          israelSafety: 'גבוה מאוד 🟢 – האזור הכפרי של טוסקנה בטוח, תיירותי ומסביר פנים מאוד לישראלים.',
+          drivingNote: 'כבישים כפריים יפים ונוחים; יש להחנות מחוץ לחומות העיירות העתיקות (ZTL).',
           hasWeekendOnly: true,
           pros: [
             'נופים אייקוניים, עיירות מדהימות ומוזיאון דה וינצ\'י האינטראקטיבי.',
@@ -658,18 +744,22 @@
           id: 'trasimeno',
           name: 'גבול טוסקנה-אומבריה – אגם טראזימנו (Lake Trasimeno)',
           shortName: 'אגם טראזימנו (Trasimeno)',
+          tagline: 'מיקום אסטרטגי על הגבול בין טוסקנה לאומבריה – נהנים משני העולמות בלי נסיעות ארוכות.',
           lat: 43.1380,
           lng: 12.1080,
+          tempScore: 19,
+          tempLabel: '17°–21°',
           weather: '17°–21° ביום, אווירת סתיו נעימה סביב האגם.',
           accommodation: 'שפע מתחמי אגריטוריזמו משפחתיים במחירים טובים יותר מלב טוסקנה.',
-          safetyDriving: 'אזור רגוע, בטוח מאוד, צמוד לכביש המהיר A1 המחבר צפון ודרום.',
+          israelSafety: 'גבוה מאוד 🟢 – אזור אגם כפרי, רגוע ובטוח לחלוטין למשפחות ישראליות.',
+          drivingNote: 'צמוד לכביש המהיר A1 המחבר צפון ודרום – נוח מאוד לשיירה של 2 רכבים.',
           hasWeekendOnly: true,
           pros: [
             'מיקום אסטרטגי שמאפשר ליהנות גם מאומבריה וגם מדרום טוסקנה (סיינה).',
             'גישה מהירה למפעל השוקולד Perugina ולפארק המפלצות.'
           ],
           cons: [
-            'מעל שעתיים נסיעה מרומא.',
+            'מעל שעתיים נסיעה מרומא (~2:15 ש\').',
             'פארקי החבלים בסביבה פעילים לרוב בסופ"ש בלבד באוקטובר.'
           ]
         },
@@ -677,18 +767,22 @@
           id: 'puglia',
           name: "פוליה – פזאנו / אלברובלו (Puglia – Valle d'Itria / Fasano)",
           shortName: 'פוליה (Puglia)',
+          tagline: 'הכי חמים ושמשי ביבשת באוקטובר! ספארי ברכב, מערות ענק, פארק חבלים ובתי טרולי.',
           lat: 40.8350,
           lng: 17.3610,
+          tempScore: 22.5,
+          tempLabel: '20°–24°',
           weather: '20°–24° ביום – הכי חמים ושמשי ביבשת איטליה באוקטובר!',
-          accommodation: 'וילות ומאסריות (Masseria) מרווחות מאוד, בריכות/חצרות וגריל בתמורה מעולה למחיר.',
-          safetyDriving: 'בטוח מאוד ונוח משמעותית לנהיגה בשיירה לעומת אזור נאפולי/אמלפי.',
+          accommodation: 'וילות ומאסריות (Masseria) מרווחות מאוד, חצרות וגריל בתמורה מעולה למחיר.',
+          israelSafety: 'גבוה מאוד 🟢 – דרום איטליה הכפרי (ואלה ד\'איטריה) חם, מסביר פנים ובטוח מאוד לישראלים.',
+          drivingNote: 'נוח משמעותית לנהיגה בשיירה לעומת נאפולי/אמלפי, אבל רחוק מרומא (~4:50 ש\').',
           hasWeekendOnly: false,
           pros: [
             'מזג האוויר הטוב ביותר באוקטובר + ניגוד נופי מוחלט למרכז איטליה.',
-            'Zoosafari Fasanolandia, מערות קסטלנה, אלברובלו ופוליניאנו קרובים מאוד זה לזה.'
+            'Zoosafari, מערות קסטלנה, Indiana Park ואלברובלו קרובים מאוד (8–25 דק\') ולא תלויים רק בסופ"ש.'
           ],
           cons: [
-            'נסיעה ארוכה מאוד מרומא (~4:45–5 שעות) – מתאים בעיקר ל-13 לילות.',
+            'נסיעה ארוכה מאוד מרומא (~4:50 שעות) – מתאים בעיקר ל-13 לילות.',
             'דורש תכנון חכם ביום ההמראה כדי לא לנהוג 5 שעות לפני טיסה.'
           ]
         },
@@ -696,11 +790,15 @@
           id: 'emilia',
           name: 'אמיליה-רומאניה – בולוניה / מודנה (Emilia-Romagna – Bologna / Modena)',
           shortName: 'אמיליה-רומאניה (Emilia-Romagna)',
+          tagline: 'מקסימום אקשן ומוטוריקה ("עמק המנועים": פרארי ולמבורגיני) + פארק Mirabilandia.',
           lat: 44.4949,
           lng: 11.3426,
+          tempScore: 17.5,
+          tempLabel: '16°–19°',
           weather: '16°–19° ביום, הכי קריר מבין האפשרויות עם סיכוי גבוה יותר לגשם.',
           accommodation: 'וילות כפריות ודירות נוחות באזור מודנה/בולוניה עם חניה פרטית.',
-          safetyDriving: 'מישורי ומהיר מאוד (אוטוסטרדה A1), נוח ל-2 רכבים גדולים.',
+          israelSafety: 'גבוה 🟢 – באזורי הכפר, מודנה, מאראנלו ורימיני בטוח ורגוע (במרכז הסטודנטיאלי של בולוניה עדיף להימנע מהפגנות אם יש).',
+          drivingNote: 'מישורי ומהיר מאוד על אוטוסטרדה A1, נוח ל-2 רכבים גדולים.',
           hasWeekendOnly: true,
           pros: [
             'הכי הרבה פתרונות אקשן מקורים לגשם ("עמק המנועים": פרארי, למבורגיני).',
@@ -709,7 +807,7 @@
           ],
           cons: [
             'הכי קריר באוקטובר.',
-            'נסיעה של ~3:45 שעות מרומא (עדיף נחיתת בוקר או לילה ראשון ליד השדה).'
+            'נסיעה של ~3:50 שעות מרומא (עדיף נחיתת בוקר או לילה ראשון ליד השדה).'
           ]
         }
       },
@@ -1029,7 +1127,12 @@
       ap2: false,
       activeTab: 'plan',
       mapStyle: 'streets',
-      baseViewFilter: 'both',
+      baseViewFilter: 'all', // 'all' | 'both' | 'b1' | 'b2'
+      regionSort: 'fco',     // 'fco' | 'warmest' | 'indoor' | 'attractions'
+      rfNearFco: false,
+      rfWarm: false,
+      rfRainSafe: false,
+      rfNoWeekendDep: false,
       filterIndoor: false,
       filterWeekend: false,
       compareMode: 'shared'
@@ -1075,6 +1178,14 @@
       if (m[id1] && m[id1][id2]) return m[id1][id2];
       if (m[id2] && m[id2][id1]) return m[id2][id1];
       return { km: 0, min: 0 };
+    }
+
+    // Helper: stats for a base's attractions
+    function getBaseAttractionStats(baseId) {
+      const attrs = TRIP_DATA.attractions.filter((a) => a.distances[baseId]);
+      const indoorCount = attrs.filter((a) => a.indoor).length;
+      const weekendCount = attrs.filter((a) => a.weekendOnly).length;
+      return { total: attrs.length, indoorCount, weekendCount };
     }
 
     // Format minutes as Hebrew duration string (e.g., "50 דק'" or "1:50 ש'")
@@ -1326,6 +1437,12 @@
       document.getElementById('display-end-time').textContent = formatTime24(state.endTime);
     }
 
+    function getFcoFitBadge(min) {
+      if (min <= 60) return '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">קרוב מאוד לשדה 🟢</span>';
+      if (min <= 140) return '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">מרחק בינוני 🟡</span>';
+      return '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">נסיעה ארוכה 🔴</span>';
+    }
+
     /**
      * Render Tab 1: Plan, Dates, Alerts, Timeline & Driving Legs
      */
@@ -1335,13 +1452,6 @@
       // Base badges & slider
       document.getElementById('base1-nights-badge').textContent = `${sc.n1} לילות`;
       document.getElementById('base2-nights-badge').textContent = `${sc.n2} לילות`;
-
-      // Update FCO airport distance & driving time badges under each base selector
-      const getFcoFitBadge = (min) => {
-        if (min <= 60) return '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">קרוב מאוד לשדה 🟢</span>';
-        if (min <= 140) return '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">מרחק בינוני 🟡</span>';
-        return '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">נסיעה ארוכה 🔴</span>';
-      };
 
       document.getElementById('base1-fco-info').innerHTML = `
         <span>✈️ מרומא (FCO): ${formatDuration(sc.leg1.min)} • ${sc.leg1.km} ק"מ</span>
@@ -1517,30 +1627,130 @@
     }
 
     /**
-     * Render Tab 3: Bases Profiles & Attractions
+     * Select a base directly from the Regions Catalog
+     */
+    function selectBaseFromCatalog(baseId, slot) {
+      if (!TRIP_DATA.bases[baseId]) return;
+      if (slot === 1) {
+        state.b1 = baseId;
+        showToast(`🔵 ${TRIP_DATA.bases[baseId].shortName} נבחר ככוכב א'!`);
+      } else {
+        state.b2 = baseId;
+        showToast(`🟣 ${TRIP_DATA.bases[baseId].shortName} נבחר ככוכב ב'!`);
+      }
+      syncInputsFromState();
+      renderAll();
+    }
+
+    /**
+     * Render Tab 3: Regions Catalog, Comparison & Direct Selection
      */
     function renderBasesTab() {
+      // Update sticky selection banner
+      document.getElementById('catalog-current-b1').textContent = `🔵 כוכב א': ${TRIP_DATA.bases[state.b1].shortName}`;
+      document.getElementById('catalog-current-b2').textContent = `🟣 כוכב ב': ${TRIP_DATA.bases[state.b2].shortName}`;
+
+      // Show/hide catalog sort & region filters depending on mode
+      const isAllMode = state.baseViewFilter === 'all';
+      document.getElementById('catalog-sort-wrap').classList.toggle('hidden', !isAllMode);
+      document.getElementById('region-filters-bar').classList.toggle('hidden', !isAllMode);
+
+      // Update view switcher button styles
+      document.querySelectorAll('.base-view-btn').forEach((b) => {
+        const active = b.dataset.baseView === state.baseViewFilter;
+        const activeStyle = b.dataset.baseView === 'all' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-900 text-white shadow-xs';
+        b.className = `base-view-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? activeStyle : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+      });
+
       const grid = document.getElementById('bases-profiles-grid');
-      const cardsToRender = [];
-      if (state.baseViewFilter === 'both' || state.baseViewFilter === 'b1') {
-        cardsToRender.push({ role: 'b1', label: "כוכב א'", color: 'blue', base: TRIP_DATA.bases[state.b1] });
+      let cardsToRender = [];
+
+      if (isAllMode) {
+        let basesList = Object.values(TRIP_DATA.bases);
+
+        // Apply Region-level Decision Filters
+        if (state.rfNearFco) {
+          basesList = basesList.filter((b) => getBaseDistance('fco', b.id).min <= 60);
+        }
+        if (state.rfWarm) {
+          basesList = basesList.filter((b) => b.tempScore >= 20);
+        }
+        if (state.rfRainSafe) {
+          basesList = basesList.filter((b) => getBaseAttractionStats(b.id).indoorCount >= 2);
+        }
+        if (state.rfNoWeekendDep) {
+          basesList = basesList.filter((b) => !b.hasWeekendOnly);
+        }
+
+        // Sort regions
+        basesList.sort((a, b) => {
+          if (state.regionSort === 'fco') {
+            return getBaseDistance('fco', a.id).min - getBaseDistance('fco', b.id).min;
+          }
+          if (state.regionSort === 'warmest') {
+            return b.tempScore - a.tempScore;
+          }
+          if (state.regionSort === 'indoor') {
+            return getBaseAttractionStats(b.id).indoorCount - getBaseAttractionStats(a.id).indoorCount;
+          }
+          if (state.regionSort === 'attractions') {
+            return getBaseAttractionStats(b.id).total - getBaseAttractionStats(a.id).total;
+          }
+          return 0;
+        });
+
+        cardsToRender = basesList.map((base) => ({
+          base,
+          isB1: base.id === state.b1,
+          isB2: base.id === state.b2
+        }));
+      } else {
+        if (state.baseViewFilter === 'both' || state.baseViewFilter === 'b1') {
+          cardsToRender.push({ base: TRIP_DATA.bases[state.b1], isB1: true, isB2: state.b1 === state.b2 });
+        }
+        if (state.baseViewFilter === 'both' || state.baseViewFilter === 'b2') {
+          cardsToRender.push({ base: TRIP_DATA.bases[state.b2], isB1: state.b1 === state.b2, isB2: true });
+        }
       }
-      if (state.baseViewFilter === 'both' || state.baseViewFilter === 'b2') {
-        cardsToRender.push({ role: 'b2', label: "כוכב ב'", color: 'purple', base: TRIP_DATA.bases[state.b2] });
+
+      if (cardsToRender.length === 0) {
+        grid.className = 'grid grid-cols-1 gap-4';
+        grid.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+            <div class="text-2xl">🔍</div>
+            <div class="text-sm font-extrabold text-slate-800">אין אזור שעונה בו-זמנית על כל המסננים שבחרתם</div>
+            <p class="text-xs text-slate-500">נסו להסיר אחד מהמסננים (למשל מרחק משדה התעופה או תלות בסופ"ש).</p>
+          </div>
+        `;
+        return;
       }
 
       grid.className = cardsToRender.length === 1 ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 lg:grid-cols-2 gap-4';
 
-      grid.innerHTML = cardsToRender.map(({ role, label, color, base }) => {
-        // Attractions belonging to this base
+      grid.innerHTML = cardsToRender.map(({ base, isB1, isB2 }) => {
         let attrs = TRIP_DATA.attractions.filter((a) => a.distances[base.id]);
+        const stats = getBaseAttractionStats(base.id);
         if (state.filterIndoor) attrs = attrs.filter((a) => a.indoor);
         if (state.filterWeekend) attrs = attrs.filter((a) => a.weekendOnly);
-        // Sort closest first
         attrs.sort((a, b) => a.distances[base.id].min - b.distances[base.id].min);
 
-        const headerBg = color === 'blue' ? 'bg-blue-600' : 'bg-purple-600';
         const fcoDist = getBaseDistance('fco', base.id);
+
+        // Header color & role label
+        let headerBg = 'bg-slate-800';
+        let roleBadges = '';
+        if (isB1 && isB2) {
+          headerBg = 'bg-indigo-700';
+          roleBadges = `<span class="bg-white/25 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🔵 כוכב א' + 🟣 כוכב ב'</span>`;
+        } else if (isB1) {
+          headerBg = 'bg-blue-600';
+          roleBadges = `<span class="bg-white/25 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🔵 נבחר ככוכב א'</span>`;
+        } else if (isB2) {
+          headerBg = 'bg-purple-600';
+          roleBadges = `<span class="bg-white/25 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🟣 נבחר ככוכב ב'</span>`;
+        } else {
+          roleBadges = `<span class="bg-white/15 px-2 py-0.5 rounded-full text-[10px] font-bold">מועמד לבחירה</span>`;
+        }
 
         const attrsHtml = attrs.length === 0
           ? `<div class="p-4 rounded-xl bg-slate-50 text-center text-xs text-slate-500">אין אטרקציות התואמות לסינון הנוכחי באזור זה.</div>`
@@ -1548,7 +1758,6 @@
               const d = a.distances[base.id];
               const navUrl = buildGoogleMapsDir(base.lat, base.lng, a.lat, a.lng);
 
-              // Multi-base distance comparison strip
               const otherEntries = Object.entries(a.distances);
               let multiStrip = '';
               if (otherEntries.length > 1) {
@@ -1568,10 +1777,10 @@
               }
 
               return `
-                <div class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition space-y-1.5">
+                <div class="p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition space-y-1.5">
                   <div class="flex items-start justify-between gap-2">
-                    <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${a.name}</h4>
-                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[11px] font-extrabold shrink-0">
+                    <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">${a.name}</h4>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[11px] font-extrabold shrink-0">
                       🚗 ${formatDuration(d.min)} • ${d.km} ק"מ
                     </span>
                   </div>
@@ -1587,45 +1796,104 @@
               `;
             }).join('');
 
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
-            <div class="${headerBg} text-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="text-[11px] font-bold opacity-90">${label} • ✈️ ${formatDuration(fcoDist.min)} (${fcoDist.km} ק"מ משדה רומא FCO)</div>
-                <h3 class="text-base font-extrabold">${base.name}</h3>
+        // In 'all' catalog mode, attractions start collapsed inside <details> for fast scanning; in 'both'/'b1'/'b2' mode they are open
+        const attractionsSection = isAllMode
+          ? `
+            <details class="group pt-1">
+              <summary class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 cursor-pointer list-none transition">
+                <span class="text-xs font-extrabold text-slate-800">⭐ הצג ${attrs.length} אטרקציות בסביבת ${base.shortName}</span>
+                <span class="text-xs font-bold text-slate-500 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <div class="space-y-2.5 pt-2.5">
+                ${attrsHtml}
               </div>
-              <span class="bg-white/20 px-2.5 py-1 rounded-xl text-xs font-bold shrink-0">${attrs.length} אטרקציות</span>
+            </details>
+          `
+          : `
+            <div class="space-y-2.5 pt-1">
+              <div class="text-xs font-extrabold text-slate-700">⭐ אטרקציות בסביבת ${base.shortName} (${attrs.length})</div>
+              ${attrsHtml}
             </div>
-              <span class="bg-white/20 px-2.5 py-1 rounded-xl text-xs font-bold">${attrs.length} אטרקציות</span>
+          `;
+
+        return `
+          <div class="bg-white rounded-2xl border ${isB1 ? 'border-blue-300 ring-2 ring-blue-100' : isB2 ? 'border-purple-300 ring-2 ring-purple-100' : 'border-slate-200'} shadow-xs overflow-hidden flex flex-col">
+            <!-- Card Header -->
+            <div class="${headerBg} text-white px-4 py-3.5 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                ${roleBadges}
+                <span class="bg-white/20 px-2.5 py-0.5 rounded-full text-[11px] font-bold">✈️ ${formatDuration(fcoDist.min)} (${fcoDist.km} ק"מ מ-FCO)</span>
+              </div>
+              <h3 class="text-base font-extrabold leading-snug">${base.name}</h3>
+              <p class="text-xs text-white/90 leading-snug">${base.tagline}</p>
             </div>
 
-            <div class="p-4 space-y-3.5 flex-1">
-              <!-- Quick Info Grid -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <!-- Direct Selection Action Bar -->
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200/80 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onclick="selectBaseFromCatalog('${base.id}', 1)"
+                class="py-2 px-3 rounded-xl text-xs font-extrabold transition active:scale-95 ${
+                  isB1
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'bg-white hover:bg-blue-50 text-blue-800 border border-blue-200'
+                }"
+              >
+                ${isB1 ? '✓ נבחר ככוכב א\'' : '🔵 בחר ככוכב א\''}
+              </button>
+              <button
+                type="button"
+                onclick="selectBaseFromCatalog('${base.id}', 2)"
+                class="py-2 px-3 rounded-xl text-xs font-extrabold transition active:scale-95 ${
+                  isB2
+                    ? 'bg-purple-600 text-white shadow-xs'
+                    : 'bg-white hover:bg-purple-50 text-purple-800 border border-purple-200'
+                }"
+              >
+                ${isB2 ? '✓ נבחר ככוכב ב\'' : '🟣 בחר ככוכב ב\''}
+              </button>
+            </div>
+
+            <div class="p-4 space-y-3 flex-1">
+              <!-- Key Decision Metrics Strip -->
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                ${getFcoFitBadge(fcoDist.min)}
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900">🌤️ ${base.tempLabel}</span>
+                <span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900">☔ ${stats.indoorCount} מקורות לגשם</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">⭐ ${stats.total} אטרקציות</span>
+                ${!base.hasWeekendOnly ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">📅 פתוח כל השבוע</span>` : `<span class="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800">📅 כולל פארקי סופ"ש</span>`}
+              </div>
+
+              <!-- Structured Decision Parameters Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="font-extrabold text-slate-800 mb-0.5">🛡️ ביטחון ויחס לישראלים</div>
+                  <div class="text-slate-600 text-[11px] leading-snug">${base.israelSafety}</div>
+                </div>
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <div class="font-extrabold text-slate-800 mb-0.5">🌤️ מזג אוויר (אוקטובר)</div>
                   <div class="text-slate-600 text-[11px] leading-snug">${base.weather}</div>
                 </div>
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                  <div class="font-extrabold text-slate-800 mb-0.5">🏡 לינה ל-2 משפחות</div>
+                  <div class="font-extrabold text-slate-800 mb-0.5">🏡 לינה ל-2 משפחות (11 איש)</div>
                   <div class="text-slate-600 text-[11px] leading-snug">${base.accommodation}</div>
                 </div>
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                  <div class="font-extrabold text-slate-800 mb-0.5">🛡️ ביטחון ונהיגה</div>
-                  <div class="text-slate-600 text-[11px] leading-snug">${base.safetyDriving}</div>
+                  <div class="font-extrabold text-slate-800 mb-0.5">🚗 נהיגה ב-2 רכבים גדולים</div>
+                  <div class="text-slate-600 text-[11px] leading-snug">${base.drivingNote}</div>
                 </div>
               </div>
 
               <!-- Pros & Cons -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                 <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
-                  <div class="font-extrabold text-emerald-900 mb-1">✅ יתרונות</div>
+                  <div class="font-extrabold text-emerald-900 mb-1">✅ יתרונות מרכזיים</div>
                   <ul class="space-y-1 text-emerald-950 text-[11px] list-disc list-inside">
                     ${base.pros.map((p) => `<li>${p}</li>`).join('')}
                   </ul>
                 </div>
                 <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200/80">
-                  <div class="font-extrabold text-rose-900 mb-1">⚠️ חסרונות</div>
+                  <div class="font-extrabold text-rose-900 mb-1">⚠️ חסרונות ושיקולים</div>
                   <ul class="space-y-1 text-rose-950 text-[11px] list-disc list-inside">
                     ${base.cons.map((c) => `<li>${c}</li>`).join('')}
                   </ul>
@@ -1633,10 +1901,7 @@
               </div>
 
               <!-- Attractions List -->
-              <div class="space-y-2.5 pt-1">
-                <div class="text-xs font-extrabold text-slate-700">⭐ אטרקציות בסביבת ${base.shortName}</div>
-                ${attrsHtml}
-              </div>
+              ${attractionsSection}
             </div>
           </div>
         `;
@@ -1657,7 +1922,6 @@
       let list = TRIP_DATA.attractions;
       if (state.compareMode === 'shared') {
         list = list.filter((a) => a.distances[state.b1] || a.distances[state.b2]);
-        // Sort: attractions reachable from BOTH first, then by min time
         list.sort((a, b) => {
           const bothA = a.distances[state.b1] && a.distances[state.b2] ? 0 : 1;
           const bothB = b.distances[state.b1] && b.distances[state.b2] ? 0 : 1;
@@ -1675,7 +1939,6 @@
         const b1Closer = d1 && (!d2 || d1.min <= d2.min);
         const b2Closer = d2 && (!d1 || d2.min < d1.min);
 
-        // Find overall closest base across all 7 regions
         const allEntries = Object.entries(a.distances).sort((x, y) => x[1].min - y[1].min);
         const bestEntry = allEntries[0];
         const bestLabel = bestEntry ? `${TRIP_DATA.bases[bestEntry[0]].shortName} (${formatDuration(bestEntry[1].min)})` : '—';
@@ -1799,7 +2062,6 @@
 
       const boundsPoints = [[fco.lat, fco.lng], [b1.lat, b1.lng], [b2.lat, b2.lng]];
 
-      // Route dashed lines with midpoint duration labels
       const routeLegs = [
         { from: fco, to: b1, dist: sc.leg1, color: '#2563EB' },
         { from: b1, to: b2, dist: sc.leg2, color: '#4F46E5' },
@@ -1827,7 +2089,6 @@
         }).addTo(mapOverlayGroup);
       });
 
-      // FCO Marker
       L.marker([fco.lat, fco.lng], { icon: makePin('✈️', '#0f172a', 36), zIndexOffset: 500 })
         .bindPopup(`
           <div class="bg-slate-900 text-white px-3.5 py-2.5 font-extrabold text-sm">✈️ ${fco.name}</div>
@@ -1835,7 +2096,6 @@
         `)
         .addTo(mapOverlayGroup);
 
-      // Base 1 Marker
       L.marker([b1.lat, b1.lng], { icon: makePin('🏠', '#2563EB', 38), zIndexOffset: 450 })
         .bindPopup(`
           <div class="bg-blue-600 text-white px-3.5 py-2.5">
@@ -1849,7 +2109,6 @@
         `)
         .addTo(mapOverlayGroup);
 
-      // Base 2 Marker
       L.marker([b2.lat, b2.lng], { icon: makePin('🏠', '#7C3AED', 38), zIndexOffset: 450 })
         .bindPopup(`
           <div class="bg-purple-600 text-white px-3.5 py-2.5">
@@ -1863,7 +2122,6 @@
         `)
         .addTo(mapOverlayGroup);
 
-      // Attractions reachable from Base 1 or Base 2
       TRIP_DATA.attractions.forEach((a) => {
         const d1 = a.distances[state.b1];
         const d2 = a.distances[state.b2];
@@ -1959,11 +2217,13 @@
       }
     }
 
+    let toastTimer = null;
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('opacity-0');
-      setTimeout(() => t.classList.add('opacity-0'), 2200);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2400);
     }
 
     /**
@@ -1999,6 +2259,8 @@
           fitMapBounds();
         }, 120);
       }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderAll() {
@@ -2020,6 +2282,12 @@
      */
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btn-open-catalog').addEventListener('click', () => {
+      state.baseViewFilter = 'all';
+      renderBasesTab();
+      switchTab('bases');
     });
 
     document.getElementById('input-start-date').addEventListener('change', (e) => { state.startDate = e.target.value; renderAll(); });
@@ -2059,13 +2327,16 @@
     document.querySelectorAll('.base-view-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.baseViewFilter = btn.dataset.baseView;
-        document.querySelectorAll('.base-view-btn').forEach((b) => {
-          const active = b.dataset.baseView === state.baseViewFilter;
-          b.className = `base-view-btn px-3 py-1.5 rounded-xl text-xs font-bold ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}`;
-        });
         renderBasesTab();
       });
     });
+
+    // Region catalog sort & decision filters
+    document.getElementById('select-region-sort').addEventListener('change', (e) => { state.regionSort = e.target.value; renderBasesTab(); });
+    document.getElementById('rf-near-fco').addEventListener('change', (e) => { state.rfNearFco = e.target.checked; renderBasesTab(); });
+    document.getElementById('rf-warm').addEventListener('change', (e) => { state.rfWarm = e.target.checked; renderBasesTab(); });
+    document.getElementById('rf-rain-safe').addEventListener('change', (e) => { state.rfRainSafe = e.target.checked; renderBasesTab(); });
+    document.getElementById('rf-no-weekend-dep').addEventListener('change', (e) => { state.rfNoWeekendDep = e.target.checked; renderBasesTab(); });
 
     document.getElementById('filter-indoor').addEventListener('change', (e) => { state.filterIndoor = e.target.checked; renderBasesTab(); });
     document.getElementById('filter-weekend').addEventListener('change', (e) => { state.filterWeekend = e.target.checked; renderBasesTab(); });
